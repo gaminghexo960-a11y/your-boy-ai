@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b"><title>YOUR BOY AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1017;color:#f4f6fb;font:15px system-ui,Arial}.app{display:flex;min-height:100vh}aside{width:245px;background:#111722;padding:18px;border-right:1px solid #2d374a}.logo{font-size:21px;font-weight:850;margin-bottom:22px}.logo span{color:#897cff}button{cursor:pointer;font:inherit}.nav button,.new{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:10px;background:transparent;color:#e5e9f2;margin:5px 0}.new{background:#242d3d;border:1px solid #3a455a}.nav button:hover{background:#202a3b}.hist{color:#9da9bc;font-size:12px;margin-top:25px}#history button{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}main{flex:1;min-width:0}.top{padding:20px;border-bottom:1px solid #2d374a;display:flex;justify-content:space-between}.content{max-width:820px;margin:auto;padding:28px 18px 145px}.welcome{text-align:center;margin:9vh 0 30px}.orb{width:55px;height:55px;margin:auto auto 16px;border-radius:17px;background:linear-gradient(135deg,#897cff,#35c6c8);display:grid;place-items:center;font-size:26px;font-weight:bold}h1{font-size:28px;margin:0 0 8px}.muted{color:#9da9bc}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}.card{background:#171e2a;border:1px solid #303a4d;border-radius:13px;color:white;padding:15px;text-align:left}.card small{display:block;color:#9da9bc;margin-top:5px}.messages{display:grid;gap:18px}.msg{display:flex;gap:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.avatar{background:#29344a;border-radius:9px;width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;font-size:11px}.user .bubble{background:#1b2433;padding:10px 13px;border-radius:13px}.bottom{position:fixed;bottom:0;left:245px;right:0;padding:18px;background:linear-gradient(transparent,#0d1017 25%)}.composer{max-width:820px;margin:auto;background:#202838;border:1px solid #3a455a;border-radius:16px;padding:10px}.composer textarea{width:100%;background:transparent;color:white;border:0;outline:0;resize:vertical;font:15px system-ui;padding:8px}.actions{display:flex;justify-content:space-between;align-items:center}.send{background:#897cff;color:white;border:0;border-radius:10px;padding:9px 16px}.send:disabled{opacity:.55}.hint,.note{font-size:11px;color:#9da9bc}.note{text-align:center;margin-top:7px}@media(max-width:680px){aside{width:58px;padding:10px 5px}.logo{font-size:0}.logo:after{content:"YB";font-size:18px}.new{font-size:0;text-align:center;padding:10px}.new:after{content:"＋";font-size:20px}.nav button{font-size:0;text-align:center;padding:11px 0}.nav button:after{content:attr(data-icon);font-size:18px}.hist,#history{display:none}.bottom{left:58px;padding:10px}.content{padding:20px 12px 140px}h1{font-size:23px}.cards{gap:7px}.card{padding:10px;font-size:13px}}
+</style></head>
+<body><div class="app"><aside><div class="logo">YOUR BOY <span>AI</span></div><button class="new" onclick="newChat()">＋ New chat</button>
+<div class="nav">
+<button data-icon="⌂" onclick="newChat()">Home</button>
+<button data-icon="📚" onclick="prefill('Mujhe homework step by step samjhao: ')">Homework Helper</button>
+<button data-icon="✦" onclick="prefill('Interesting facts batao: ')">Facts & Knowledge</button>
+<button data-icon="🎮" onclick="prefill('Gaming tips do: ')">Gaming Assistant</button>
+<button data-icon="▶" onclick="prefill('YouTube Shorts idea aur script do: ')">YouTube Creator</button>
+</div><div class="hist">RECENT CHATS</div><div id="history"></div></aside>
+<main><div class="top"><b>YOUR BOY AI</b><span class="muted" id="status">Online AI</span></div>
+<div class="content"><div class="welcome" id="welcome"><div class="orb">Y</div><h1>What can I help with?</h1><div class="muted">Hindi, Hinglish, English aur doosri languages mein poochho.</div>
+<div class="cards">
+<button class="card" onclick="prefill('Maths ka ye question step by step samjhao: ')"><b>📚 Homework Helper</b><small>Step-by-step explanations</small></button>
+<button class="card" onclick="prefill('Science ke interesting facts batao.')"><b>✦ Facts & Knowledge</b><small>Learn something new</small></button>
+<button class="card" onclick="prefill('Minecraft gaming tips do.')"><b>🎮 Gaming Assistant</b><small>Helpful tips</small></button>
+<button class="card" onclick="prefill('YouTube Shorts idea aur script do.')"><b>▶ YouTube Creator</b><small>Ideas and scripts</small></button>
+</div></div><div class="messages" id="messages"></div></div></main></div>
+<div class="bottom"><div class="composer"><textarea id="prompt" rows="2" placeholder="Ask anything… / Kuch bhi poochho…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea><div class="actions"><span class="hint">Enter to send · Shift+Enter for new line</span><button class="send" id="send" onclick="send()">Send ↑</button></div></div><div class="note">Online AI needs internet and a securely configured API connection. Answers can be inaccurate.</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let msgs=[],saved=JSON.parse(localStorage.getItem('yb_ai_history')||'[]');
+function show(role,text){$('welcome').style.display='none';let r=document.createElement('div');r.className='msg '+role;let a=document.createElement('div');a.className='avatar';a.textContent=role==='user'?'YOU':'YB';let b=document.createElement('div');b.className='bubble';b.textContent=text;r.append(a,b);$('messages').append(r);window.scrollTo(0,document.body.scrollHeight)}
+function prefill(t){$('prompt').value=t;$('prompt').focus()}
+function newChat(){msgs=[];$('messages').innerHTML='';$('welcome').style.display='block';$('prompt').value=''}
+function renderHistory(){$('history').innerHTML='';saved.slice(-8).reverse().forEach(c=>{let b=document.createElement('button');b.textContent=c.title;b.onclick=()=>{msgs=c.messages.slice();$('messages').innerHTML='';$('welcome').style.display='none';msgs.forEach(m=>show(m.role,m.content))};$('history').append(b)})}
+async function send(){
+ let q=$('prompt').value.trim();if(!q)return;
+ msgs.push({role:'user',content:q});show('user',q);$('prompt').value='';$('send').disabled=true;$('send').textContent='…';$('status').textContent='AI is thinking…';
+ try{
+  const response=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})});
+  const raw=await response.text();let data;
+  try{data=JSON.parse(raw)}catch{throw new Error('Server ne readable response nahi diya (HTTP '+response.status+'). Netlify function deployment check karo.')}
+  if(!response.ok)throw new Error(data.error||('Server error '+response.status));
+  const answer=data.answer||'Mujhe jawab nahi mila. Dobara try karo.';
+  msgs.push({role:'assistant',content:answer});show('assistant',answer);
+  saved.push({title:q.slice(0,34),messages:msgs.slice()});saved=saved.slice(-20);localStorage.setItem('yb_ai_history',JSON.stringify(saved));renderHistory();$('status').textContent='Online · Ready';
+ }catch(e){show('assistant','Connection problem: '+e.message);$('status').textContent='Connection issue'}
+ finally{$('send').disabled=false;$('send').textContent='Send ↑'}
+}
+renderHistory();
+</script></body></html>
